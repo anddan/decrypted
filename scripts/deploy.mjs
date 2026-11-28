@@ -11,7 +11,7 @@ const step = msg => console.log('\n▸ ' + msg);
 
 step('Checking the code');
 try {
-  new Function(read('index.html').split('<script>')[1].split('</script>')[0]);
+  for (const m of read('index.html').matchAll(/<script>([\s\S]*?)<\/script>/g)) new Function(m[1]);
   for (const f of ['online.js', 'sw.js', 'firebase-config.js']) new Function(read(f));
   JSON.parse(read('database.rules.json')); JSON.parse(read('firebase.json')); JSON.parse(read('manifest.json'));
 } catch (e) { fail('Syntax error: ' + e.message); }
