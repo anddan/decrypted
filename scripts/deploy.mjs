@@ -44,7 +44,7 @@ check((await call('.json')).status === 401, 'the whole database cannot be read')
 check((await call('rooms.json')).status === 401, 'rooms cannot be listed');
 
 step('Checking the live site');
-const site = 'https://' + JSON.parse(read('.firebaserc')).projects.default + '.web.app';
+const site = 'https://' + JSON.parse(read('firebase.json')).hosting.site + '.web.app';
 check((await fetch(site + '/sw.js', { cache: 'no-store' }).then(r => r.text())).includes(version), `${site} serves ${version}`);
 check((await fetch(site + '/online.js', { cache: 'no-store' }).then(r => r.text())) === read('online.js'), 'online.js is up to date');
 

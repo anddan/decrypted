@@ -1,6 +1,7 @@
 {
   "database": { "rules": "database.rules.json" },
   "hosting": {
+    "site": "playdecrypted",
     "public": ".",
     "ignore": ["firebase.json", "database.rules.json", "package.json", "README.md", "scripts/**", "**/.*", "**/.*/**", "**/node_modules/**", "*.log"],
     "headers": [

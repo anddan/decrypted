@@ -7,6 +7,8 @@ One player reads the scrambled card out loud and everyone else guesses the real 
 - Four levels: Easy ♦, Medium ♣, Hard ♥, Insane ♠ (pick each turn or random)
 - Installable PWA with update notifications
 
+**Play:** https://playdecrypted.web.app
+
 ## Run locally
 ```
 npm run dev
