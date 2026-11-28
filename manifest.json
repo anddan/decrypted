@@ -1,0 +1,14 @@
+{
+  "name": "Decrypted",
+  "short_name": "Decrypted",
+  "description": "Say it. Hear it. Crack it.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0d0f14",
+  "theme_color": "#0d0f14",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

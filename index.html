@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0d0f14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Decrypted</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0d0f14; --felt:#12161f; --felt2:#1b2130; --paper:#f6f0e3; --paper2:#e9dfc8;
+  --gold:#d4af6a; --gold2:#a9843f; --text:#f3ecdc; --muted:#8d94a6;
+  --easy:#2f7bff; --medium:#ff8a1f; --hard:#e5312f; --insane:#111;
+  --serif:'Playfair Display',Georgia,serif; --sans:'Inter',system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+html,body{height:100%;background:var(--ink);color:var(--text);font-family:var(--sans);overflow:hidden;user-select:none}
+body{background:radial-gradient(120% 80% at 50% 0%,#232b3d 0%,var(--felt) 55%,var(--ink) 100%)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;
+  background-image:repeating-linear-gradient(45deg,#fff 0 1px,transparent 1px 7px),repeating-linear-gradient(-45deg,#fff 0 1px,transparent 1px 7px)}
+#app{position:relative;height:100%;max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) 20px calc(env(safe-area-inset-bottom) + 20px)}
+.screen{position:absolute;inset:0;padding:inherit;display:none;flex-direction:column;animation:in .45s cubic-bezier(.2,.8,.2,1)}
+.screen.on{display:flex}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.top{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+.icon-btn{width:44px;height:44px;border-radius:50%;border:1px solid #ffffff22;background:#ffffff0a;color:var(--text);font-size:18px;display:grid;place-items:center}
+.grow{flex:1}
+.center{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+h1.logo{font-family:var(--serif);font-weight:800;font-size:54px;letter-spacing:.5px;line-height:1}
+h1.logo span{color:var(--gold)}
+.brand{display:flex;flex-direction:column;align-items:center}
+.brand img{width:96px;height:96px;filter:drop-shadow(0 12px 24px #0009);animation:float 5s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-6px) rotate(2deg)}}
+.wordmark{font:800 40px/1 var(--serif);letter-spacing:7px;text-transform:uppercase;margin-top:14px;
+  background:linear-gradient(180deg,#fff6dc,#d4af6a 55%,#9c7535);-webkit-background-clip:text;background-clip:text;color:transparent}
+.rule{display:flex;align-items:center;gap:10px;margin-top:10px;color:var(--gold);font-size:12px}
+.rule::before,.rule::after{content:"";width:46px;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
+.rule::after{transform:scaleX(-1)}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translate(-50%,150%);z-index:40;display:flex;gap:12px;align-items:center;
+  background:#1b2130;border:1px solid #d4af6a66;border-radius:16px;padding:12px 12px 12px 16px;box-shadow:0 20px 40px #000a;transition:transform .4s cubic-bezier(.2,1.3,.4,1);width:max-content;max-width:92vw}
+.toast.show{transform:translate(-50%,0)}
+.toast button{border:0;border-radius:10px;padding:10px 14px;font:800 13px var(--sans);background:var(--gold);color:#1a1408}
+.tag{color:var(--muted);letter-spacing:4px;text-transform:uppercase;font-size:11px;margin-top:10px}
+h2{font-family:var(--serif);font-size:30px;font-weight:800;margin:8px 0 4px}
+.sub{color:var(--muted);font-size:14px}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:18px;font:800 16px var(--sans);letter-spacing:1.5px;text-transform:uppercase;color:#1a1408;
+  background:linear-gradient(180deg,#ecd08f,var(--gold) 50%,var(--gold2));box-shadow:0 8px 24px #d4af6a33,inset 0 1px 0 #fff8;transition:transform .12s}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid #ffffff2a;box-shadow:none}
+.btn+.btn{margin-top:12px}
+.stack>*+*{margin-top:12px}
+.label{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin:22px 0 10px;font-weight:800}
+.seg{display:flex;background:#ffffff0c;border:1px solid #ffffff18;border-radius:14px;padding:4px}
+.seg button{flex:1;border:0;background:none;color:var(--muted);font:600 14px var(--sans);padding:11px 4px;border-radius:10px}
+.seg button.on{background:var(--paper);color:var(--ink)}
+.scroll{overflow-y:auto;flex:1;margin:0 -20px;padding:0 20px 20px;-webkit-overflow-scrolling:touch}
+.player-row{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.player-row .pip{width:34px;height:46px;border-radius:6px;background:var(--paper);color:var(--ink);font:800 15px var(--serif);display:grid;place-items:center;flex:none}
+.player-row input,.field{flex:1;width:100%;background:#ffffff0c;border:1px solid #ffffff20;border-radius:12px;padding:14px;color:var(--text);font:600 16px var(--sans);outline:none}
+.field:focus,.player-row input:focus{border-color:var(--gold)}
+.x{width:40px;height:40px;border-radius:50%;border:0;background:#ffffff10;color:var(--muted);font-size:18px}
+.add{border:1px dashed #ffffff35;background:none;color:var(--muted);border-radius:12px;padding:13px;width:100%;font:600 14px var(--sans)}
+.flags{display:flex;gap:10px;justify-content:center;margin-top:26px}
+.flags button{border:1px solid #ffffff25;background:#ffffff08;color:var(--text);padding:8px 14px;border-radius:30px;font:600 13px var(--sans)}
+.flags button.on{border-color:var(--gold);color:var(--gold)}
+
+/* ---------- PLAYING CARD ---------- */
+.card{position:relative;width:min(78vw,330px);aspect-ratio:5/7;border-radius:22px;background:var(--paper);color:var(--ink);
+  box-shadow:0 30px 60px #0009,0 2px 0 #fff inset,0 0 0 1px #00000014;overflow:hidden}
+.card::before{content:"";position:absolute;inset:10px;border-radius:14px;border:1.5px solid var(--c);opacity:.55}
+.card .idx{position:absolute;display:flex;flex-direction:column;align-items:center;font:800 22px/1 var(--serif);color:var(--c)}
+.card .idx small{font-size:20px;margin-top:3px}
+.card .idx.tl{top:20px;left:20px}.card .idx.br{bottom:20px;right:20px;transform:rotate(180deg)}
+.card .face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:52px 34px;text-align:center}
+.card .word{font:800 clamp(28px,9vw,42px)/1.08 var(--serif);word-break:break-word;hyphens:auto}
+.card .lvl{margin-top:18px;font:800 11px var(--sans);letter-spacing:4px;text-transform:uppercase;color:var(--c)}
+.card .ans{margin-top:16px;font:600 11px var(--sans);letter-spacing:2px;text-transform:uppercase;opacity:.55;padding:8px 12px;border:1px dashed currentColor;border-radius:10px}.card .ans b{display:none;font:italic 600 18px var(--serif);letter-spacing:0;text-transform:none}.card .ans.show{opacity:1}.card .ans.show span{display:none}.card .ans.show b{display:block}
+.card .bigsuit{font-size:92px;color:var(--c);line-height:1}
+.card.insane{background:linear-gradient(160deg,#26262b,#050506);color:#f3ecdc}
+.card.insane::before{border-color:var(--gold);opacity:.8}
+.card.insane .idx,.card.insane .lvl,.card.insane .bigsuit{color:var(--gold)}
+.card.back{background:var(--c);}
+.card.back .pattern{position:absolute;inset:16px;border-radius:12px;border:2px solid #ffffff70;
+  background:repeating-linear-gradient(45deg,#ffffff1c 0 6px,transparent 6px 12px),repeating-linear-gradient(-45deg,#ffffff1c 0 6px,transparent 6px 12px);display:grid;place-items:center}
+.card.back .pattern div{font:800 22px var(--serif);color:#fff;letter-spacing:3px;background:var(--c);padding:10px 16px;border:2px solid #ffffff90;border-radius:10px}
+.flip{animation:flip .55s cubic-bezier(.3,1.4,.5,1)}
+@keyframes flip{0%{transform:perspective(900px) rotateY(90deg) scale(.9)}100%{transform:perspective(900px) rotateY(0)}}
+.flyR{animation:flyR .4s ease-in forwards}.flyL{animation:flyL .4s ease-in forwards}
+@keyframes flyR{to{transform:translate(120%,-20px) rotate(25deg);opacity:0}}
+@keyframes flyL{to{transform:translate(-120%,-20px) rotate(-25deg);opacity:0}}
+
+/* difficulty picker */
+.diffgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}
+.mini{position:relative;aspect-ratio:5/7;border-radius:16px;background:var(--paper);border:0;color:var(--c);box-shadow:0 14px 30px #0008;transition:transform .15s;overflow:hidden}
+.mini:active{transform:scale(.95) rotate(-1deg)}
+.mini::before{content:"";position:absolute;inset:7px;border:1.5px solid var(--c);border-radius:11px;opacity:.5}
+.mini .s{font-size:48px}.mini .n{font:800 20px var(--serif);color:var(--ink);margin-top:6px}.mini .p{font:800 10px var(--sans);letter-spacing:3px;margin-top:6px}
+.mini.insane{background:linear-gradient(160deg,#2a2a30,#060607);color:var(--gold)}.mini.insane .n{color:var(--text)}
+.mini>div{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+
+/* timer */
+.timer{position:relative;width:150px;height:150px;margin:0 auto}
+.timer svg{width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.timer .track{stroke:#ffffff12;stroke-width:9;fill:none}
+.timer .bar{stroke:var(--tc,var(--gold));stroke-width:9;fill:none;stroke-linecap:round;filter:drop-shadow(0 0 8px var(--tc,var(--gold)));transition:stroke .4s}
+.timer .num{position:absolute;inset:0;display:grid;place-items:center;font:800 52px var(--serif);font-variant-numeric:tabular-nums}
+.timer.warn .num{color:var(--hard);animation:beat 1s infinite}
+.timer.crit{animation:shake .25s infinite}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.14)}}
+@keyframes shake{0%,100%{transform:translate(0)}25%{transform:translate(-2px,1px)}75%{transform:translate(2px,-1px)}}
+.vignette{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 0 0 #e5312f;transition:box-shadow .3s;z-index:5}
+.vignette.on{animation:vig 1s infinite}
+@keyframes vig{0%,100%{box-shadow:inset 0 0 60px 0 #e5312f55}50%{box-shadow:inset 0 0 140px 10px #e5312faa}}
+.flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:20}
+.flash.go{animation:fl .6s}
+@keyframes fl{0%{opacity:.85}100%{opacity:0}}
+.score-pill{display:inline-flex;gap:8px;align-items:center;background:#ffffff0e;border:1px solid #ffffff1e;padding:8px 14px;border-radius:30px;font-weight:800}
+.actions{display:grid;grid-template-columns:1fr 1.4fr;gap:12px;margin-top:auto}
+.act{border:0;border-radius:18px;padding:20px 10px;font:800 15px var(--sans);letter-spacing:1.5px;text-transform:uppercase}
+.act.skip{background:#ffffff10;color:var(--text);border:1px solid #ffffff22}
+.act.ok{background:linear-gradient(180deg,#3ee08a,#18a85b);color:#04210f;box-shadow:0 10px 26px #18a85b44}
+.act:active{transform:scale(.96)}
+.plus{position:fixed;font:800 44px var(--serif);color:#3ee08a;pointer-events:none;animation:plus .9s ease-out forwards;z-index:30;text-shadow:0 4px 20px #000}
+@keyframes plus{0%{opacity:0;transform:translate(-50%,0) scale(.6)}20%{opacity:1;transform:translate(-50%,-20px) scale(1.15)}100%{opacity:0;transform:translate(-50%,-120px) scale(1)}}
+canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:25}
+
+.board .row{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:14px;background:#ffffff08;border:1px solid #ffffff12;margin-bottom:10px;animation:in .5s both}
+.board .rank{font:800 22px var(--serif);color:var(--gold);width:28px}
+.board .nm{flex:1;font-weight:600;font-size:17px}
+.board .pts{font:800 24px var(--serif)}
+.board .row.first{background:linear-gradient(90deg,#d4af6a30,#d4af6a08);border-color:#d4af6a66}
+.code{font:800 44px var(--serif);letter-spacing:6px;color:var(--gold);margin:16px 0;padding:18px;border:1.5px dashed #d4af6a77;border-radius:18px;text-align:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
+.chip{padding:7px 12px;border-radius:20px;font:600 12px var(--sans);background:#ffffff0d;border:1px solid #ffffff1a}
+.chip b{color:var(--c)}
+.fan{position:relative;height:250px;width:100%;margin:10px 0 18px}
+.fan .card{position:absolute;left:50%;top:10px;width:150px;transform-origin:50% 120%}
+.rules li{margin:0 0 12px 18px;color:#d7d1c3;line-height:1.5}
+/* home layout */
+#s-home{overflow-y:auto}
+#s-home>*{flex-shrink:0}
+.toplogo{width:48px;height:48px;filter:drop-shadow(0 6px 12px #0009)}
+.wordmark{font-size:min(9vw,40px);letter-spacing:.14em;margin-top:4px;padding-left:.14em}
+.brand .tag{text-align:center}
+#s-home>.fanwrap{position:relative;flex:1 1 0;min-height:130px;margin:10px 0}
+.fan{position:absolute;left:50%;top:50%;width:320px;height:270px;margin:-135px 0 0 -160px;transform:scale(var(--k,1))}
+.fan .card{top:18px;margin-left:-75px;left:50%}
+.fan .card .face{padding:30px 10px}
+.fan .card .bigsuit{font-size:64px}
+.fan .card .word{font-size:24px}
+.fan .card .lvl{font-size:8px;letter-spacing:2px;margin-top:10px}
+.fan .card .idx{font-size:18px}.fan .card .idx small{font-size:16px}
+.card .word.m{font-size:clamp(22px,7vw,30px)}
+.card .word.l{font-size:clamp(19px,5.8vw,26px)}
+.card .word.xl{font-size:clamp(16px,4.8vw,21px);line-height:1.25}
+.card .face{padding-left:26px;padding-right:26px}
+.fan .card .idx.br{display:none}
+#cardSlot,#ocard{container-type:size}
+#ocard{width:100%}
+#cardSlot .card,#ocard .card{width:min(78vw,330px,71cqh)}
+@media (max-height:700px){#s-home .btn{padding:13px;font-size:14px}#s-home .btn+.btn,#s-home .stack>*+*{margin-top:8px}#s-home .flags{margin-top:12px}}
+</style>
+</head>
+<body>
+<div class="vignette" id="vig"></div><div class="flash" id="flash"></div><canvas id="fx"></canvas>
+<div id="app">
+
+<!-- HOME -->
+<section class="screen on" id="s-home">
+  <div class="top"><img class="toplogo" src="logo.svg" alt=""><button class="icon-btn" id="muteBtn">🔊</button></div>
+  <div class="brand"><h1 class="wordmark">Decrypted</h1><div class="rule">♦ ♣ ♥ ♠</div><div class="tag" data-t="tagline"></div></div>
+  <div class="fanwrap" id="fanwrap"><div class="fan" id="fan"></div></div>
+  <div class="toast" id="updToast"><span data-t="newVersion"></span><button id="updBtn" data-t="update"></button></div>
+  <div class="stack">
+    <button class="btn" data-go="setup-single" data-t="playOne"></button>
+    <button class="btn ghost" data-go="setup-host" data-t="playMulti"></button>
+    <button class="btn ghost" data-go="join" data-t="join"></button>
+  </div>
+  <div class="flags" id="flags"></div>
+  <div style="text-align:center;margin-top:14px"><a href="#" id="rulesLink" class="sub" style="color:var(--muted)" data-t="rules"></a></div>
+</section>
+
+<!-- SETUP -->
+<section class="screen" id="s-setup">
+  <div class="top"><button class="icon-btn" data-back>‹</button><span class="sub" id="setupKind"></span><span style="width:44px"></span></div>
+  <div class="scroll">
+    <h2 data-t="setup"></h2>
+    <div id="playersBlock">
+      <div class="label" data-t="players"></div>
+      <div id="playerList"></div>
+      <button class="add" id="addPlayer">+ <span data-t="addPlayer"></span></button>
+    </div>
+    <div id="countBlock" style="display:none">
+      <div class="label" data-t="howMany"></div>
+      <div class="seg" id="segCount"></div>
+    </div>
+    <div class="label" data-t="difficulty"></div>
+    <div class="seg" id="segDiff"></div>
+    <p class="sub" style="margin-top:8px" id="diffHelp"></p>
+    <div class="label" data-t="time"></div>
+    <div class="seg" id="segTime"></div>
+    <div class="label" data-t="rounds"></div>
+    <div class="seg" id="segRounds"></div>
+  </div>
+  <button class="btn" id="setupGo" data-t="start"></button>
+</section>
+
+<!-- HOST CODE -->
+<section class="screen" id="s-code">
+  <div class="top"><button class="icon-btn" data-back>‹</button></div>
+  <div class="grow center">
+    <h2 data-t="shareCode"></h2><p class="sub" data-t="shareHelp"></p>
+    <div class="code" id="codeOut"></div>
+    <div class="chips" id="codeChips"></div>
+  </div>
+  <button class="btn" id="codeContinue" data-t="continue"></button>
+</section>
+
+<!-- JOIN -->
+<section class="screen" id="s-join">
+  <div class="top"><button class="icon-btn" data-back>‹</button></div>
+  <h2 data-t="join"></h2><p class="sub" data-t="enterCode"></p>
+  <input class="field" id="codeIn" maxlength="10" placeholder="XXXX-XXXXX" style="margin-top:20px;text-align:center;font:800 28px var(--serif);letter-spacing:5px;text-transform:uppercase">
+  <p class="sub" id="joinErr" style="color:var(--hard);margin-top:10px;min-height:18px"></p>
+  <div class="grow"></div>
+  <button class="btn" id="joinGo" data-t="continue"></button>
+</section>
+
+<!-- WHO AM I (multi) -->
+<section class="screen" id="s-who">
+  <div class="top"><button class="icon-btn" data-back>‹</button></div>
+  <h2 data-t="whoAreYou"></h2>
+  <div class="label" data-t="seat"></div><div class="seg" id="segSeat"></div>
+  <div class="label" data-t="yourName"></div><input class="field" id="myName" maxlength="16">
+  <div class="grow"></div>
+  <button class="btn" id="whoGo" data-t="continue"></button>
+</section>
+
+<!-- PASS / LOBBY -->
+<section class="screen" id="s-pass">
+  <div class="top"><button class="icon-btn" id="quitBtn">✕</button><span class="score-pill" id="roundPill"></span><button class="icon-btn" id="boardBtn">♛</button></div>
+  <div class="grow center">
+    <p class="tag" id="passPre"></p>
+    <h2 style="font-size:46px" id="passName"></h2>
+    <p class="sub" id="passSub"></p>
+  </div>
+  <button class="btn" id="passGo"></button>
+</section>
+
+<!-- DIFFICULTY PICK -->
+<section class="screen" id="s-pick">
+  <div class="top"><span></span><span class="sub" id="pickWho"></span><span></span></div>
+  <h2 class="center" style="text-align:center" data-t="chooseLevel"></h2>
+  <div class="diffgrid" id="diffGrid"></div>
+</section>
+
+<!-- REVEAL -->
+<section class="screen" id="s-reveal">
+  <div class="grow center">
+    <p class="tag" data-t="yourLevel"></p>
+    <div id="revealCard" style="margin:24px 0"></div>
+    <p class="sub" id="revealInfo"></p>
+  </div>
+  <button class="btn" id="revealGo" data-t="ready"></button>
+</section>
+
+<!-- PLAY -->
+<section class="screen" id="s-play">
+  <div class="top"><span class="score-pill" id="playName"></span><span class="score-pill">★ <span id="turnPts">0</span></span></div>
+  <div class="timer" id="timer"><svg viewBox="0 0 100 100"><circle class="track" cx="50" cy="50" r="44"/><circle class="bar" id="bar" cx="50" cy="50" r="44" stroke-dasharray="276.46" stroke-dashoffset="0"/></svg><div class="num" id="tnum">60</div></div>
+  <div class="grow center" id="cardSlot" style="margin:10px 0"></div>
+  <div class="actions"><button class="act skip" id="skipBtn" data-t="skip"></button><button class="act ok" id="okBtn" data-t="correct"></button></div>
+</section>
+
+<!-- TURN SUMMARY -->
+<section class="screen" id="s-sum">
+  <div class="grow center">
+    <p class="tag" data-t="timeUp"></p>
+    <h2 style="font-size:64px;color:var(--gold)" id="sumPts"></h2>
+    <p class="sub" id="sumInfo"></p>
+    <div class="chips" id="sumWords"></div>
+  </div>
+  <button class="btn" id="sumGo" data-t="continue"></button>
+</section>
+
+<!-- BOARD -->
+<section class="screen" id="s-board">
+  <div class="top"><button class="icon-btn" id="boardBack">‹</button><span></span><span></span></div>
+  <div class="center" style="margin:10px 0 20px"><p class="tag" id="boardTag"></p><h2 id="boardTitle"></h2></div>
+  <div class="scroll board" id="boardList"></div>
+  <button class="btn" id="boardGo"></button>
+</section>
+
+<!-- RULES -->
+<section class="screen" id="s-rules">
+  <div class="top"><button class="icon-btn" data-back>‹</button></div>
+  <h2 data-t="rules"></h2>
+  <div class="scroll" style="margin-top:14px"><ul class="rules" id="rulesList"></ul></div>
+</section>
+</div>
+
+<script>
+/* ================= CIPHER CARDS  [read aloud, answer] ================= */
+const W={
+easy:{
+ sv:[["Jule Tumte","Jultomte"],["Pepper Kakkor","Pepparkakor"],["Glasse Bild","Glassbil"],["Tanne Borschte","Tandborste"],["Fodd Bål","Fotboll"],["Hal Lån","Hallon"],["Laak Ritts","Lakrits"],["Mit Some Ar","Midsommar"],["Kan Ell Bulle","Kanelbulle"],["Klad Kakka","Kladdkaka"],["Dam Su Gare","Dammsugare"],["Schött Pullar","Köttbullar"],["Gla Strut","Glasstrut"],["Snu Gub Be","Snögubbe"]],
+ en:[["Eyes Kreem","Ice cream"],["Pee Nut Bottor","Peanut butter"],["San Dwitch","Sandwich"],["Mung Key","Monkey"],["Pen Gwyn","Penguin"],["Tea Cher","Teacher"],["Hamm Burg Her","Hamburger"],["Rain Beau","Rainbow"],["Bee Chball","Beach ball"],["Elle Ah Fant","Elephant"],["Skull Bus","School bus"],["Pie Rat","Pirate"]],
+ es:[["Choco Late","Chocolate"],["Mar Ipo Sa","Mariposa"],["Hela Dho","Helado"],["Car Ah Coal","Caracol"],["Bi Si Cleta","Bicicleta"],["Pin Ya Ta","Piñata"],["Tomm A Teh","Tomate"],["Pay Rro","Perro"],["Gat Oh","Gato"],["Play Ya","Playa"],["Tor Tee Ya","Tortilla"]]},
+medium:{
+ sv:[["Glömm Inte Ny Klarna", "Glöm inte nycklarna"], ["Dett Snöa Rute Ida", "Det snöar ute idag"], ["Hunn Denno Tmin Läcksa", "Hunden åt min läxa"], ["Villd Uffi Kamme Mej", "Vill du fika med mig?"], ["Kann Dusk Ick Amjöl Ken", "Kan du skicka mjölken?"], ["Ja Haron Timma Gen", "Jag har ont i magen"], ["Skaviä Tapit Sai Kväll", "Ska vi äta pizza ikväll?"], ["Shyn Daj Buss Sänkom Er", "Skynda dig, bussen kommer"], ["Varr Haar Dujack Ann", "Var har du jackan?"], ["Viss Essi Mårr Gånn Bitt I", "Vi ses i morgon bitti"], ["Grattis Poff Ödel Sedan", "Grattis på födelsedagen"], ["Mim Mormo Rba Karbull Ar", "Min mormor bakar bullar"], ["Kloc Kannär Jätt Emyck Et", "Klockan är jättemycket"], ["Harr Dubor Statän Derna", "Har du borstat tänderna?"]],
+ en:[["Wear Arm Eyes Hues", "Where are my shoes?"], ["Half Ewe Scene Mike Ease", "Have you seen my keys?"], ["Lets Ordeal Apiece Ah", "Let's order a pizza"], ["Eye Mso Hung Greet Ooh Day", "I'm so hungry today"], ["Ken Ewe Hell Pea Fur Ah Sack", "Can you help me for a sec?"], ["Hits Rain Inn Cat Sand Ox", "It's raining cats and dogs"], ["Doe Four Get Yore Rum Bread Luh", "Don't forget your umbrella"], ["Thub Bus Sis Lay Tug Hen", "The bus is late again"], ["My Foe Niece All Moe Stead", "My phone is almost dead"], ["Watt Thyme Izzy Moo Vee", "What time is the movie?"]],
+ es:[["Don Des Tan Miss Apa Tos", "¿Dónde están mis zapatos?"], ["Ten Gou Nam Bret Remen Da", "Tengo un hambre tremenda"], ["Vam Osap Edi Ruan Pit Sa", "Vamos a pedir una pizza"], ["Sem Eol Vida Ron Lasya Ves", "Se me olvidaron las llaves"], ["Mim Ovil Not Ien Eba Teria", "Mi móvil no tiene batería"], ["Elau Tobu Ssiem Preye Gatar De", "El autobús siempre llega tarde"], ["Med Uel Elac Abez A", "Me duele la cabeza"], ["Not Eolvi Desd Elpa Rag Uas", "No te olvides del paraguas"], ["Ak Eoras Emp Ie Zala Peli", "¿A qué hora empieza la peli?"], ["Fel Isc Umplea Nios", "Feliz cumpleaños"]]},
+hard:{
+ sv:[["Jaha Reglö Mtminp Lånbo Khemma", "Jag har glömt min plånbok hemma"], ["Kann Dohem Tabar Nenpåf Örsk Ålan", "Kan du hämta barnen på förskolan?"], ["Deffi Nsing Enmjöl Kva Rik Ylen", "Det finns ingen mjölk kvar i kylen"], ["Gran Ens Hun Chäll Erhel Annat En", "Grannens hund skäller hela natten"], ["Kann Någ Onsnäll Asän Kavål Ymen", "Kan någon snälla sänka volymen?"], ["Epp Letfall Erin Telånt Frånt Rädd Et", "Äpplet faller inte långt från trädet"], ["Tomm Att Unn Orsk Ramla Rmest", "Tomma tunnor skramlar mest"], ["Öv Ninj Erfä Rdi Jet", "Övning ger färdighet"], ["Mann Skasmi Damme Danj Ärne Tärvarmt", "Man ska smida medan järnet är varmt"], ["Dettä Rintall Tgul Sommg Limmar", "Det är inte allt guld som glimmar"], ["Närr Katt Enär Bor Tadan Sarrått Ornap Åbor Det", "När katten är borta dansar råttorna på bordet"], ["Bet Treesen Tänald Rig", "Bättre sent än aldrig"], ["Rom By Gdesin Tepå Enda G", "Rom byggdes inte på en dag"], ["Mo Rötte Räbbr Aföö Gonen", "Morötter är bra för ögonen"]],
+ en:[["Thee Err Lee Burr Cat Chest Hue Warm", "The early bird catches the worm"], ["Ack Shuns Peek Loud Earth Ann Words", "Actions speak louder than words"], ["Doan Judge Abe Hook Bite Sca Verr", "Don't judge a book by its cover"], ["Two Men Neek Ooks Poy Ill Thub Rawth", "Too many cooks spoil the broth"], ["Cure Ree Awe Sit Eek Hilled Thick At", "Curiosity killed the cat"], ["Ewe Canned Leader Whores Tomb Water", "You can lead a horse to water"], ["Wen Enro Mdoo Wazzer Oh Mans Doo", "When in Rome, do as the Romans do"], ["Bet Hurl Eight Den Nev Ver", "Better late than never"]],
+ es:[["Aca Bay Orega Ladon Ole Mir Eseld Ien Te", "A caballo regalado no le mires el diente"], ["Maz Bal Epaj Aroenma Nok Ecien Tobo Lando", "Más vale pájaro en mano que ciento volando"], ["Enca Sade Lerr Eroc Uchiy Odepa Lo", "En casa del herrero, cuchillo de palo"], ["Per Rol Adrad Orpo Com Orded Or", "Perro ladrador, poco mordedor"], ["Kienm Uchoa Bar Cap Ocoap Rie Ta", "Quien mucho abarca poco aprieta"], ["Porl Abo Camu Ere Elp Ez", "Por la boca muere el pez"], ["Cuan Doelr Ios Uenaa Guay Eba", "Cuando el río suena, agua lleva"], ["Ojo Sk Enoven Cora Sonk Enos Iente", "Ojos que no ven, corazón que no siente"]]},
+insane:{
+ sv:[["Mans Kain Tesäl Jachinn Etför Ränbj Örnenär Chu Ten", "Man ska inte sälja skinnet förrän björnen är skjuten"], ["Dänn Sommg Räve Renng Råpå Tand Rafal Leråf Tasjäl Vdä Ri", "Den som gräver en grop åt andra faller ofta själv däri"], ["Mansk Ain Teka Stas Tennär Mansitt Erig Lasshu S", "Man ska inte kasta sten när man sitter i glashus"], ["Hell Renfå Gelih Andenänt Ioisk Ogen", "Hellre en fågel i handen än tio i skogen"], ["Deffin Sinj Etdå Litvä Derba Radå Ligak Lä Der", "Det finns inget dåligt väder, bara dåliga kläder"], ["Schutt Ioschu Schös Juka Schö Män", "Sjuttiosju sjösjuka sjömän"], ["Flyg Fu Laf Lugaf Lygo Kden Fu Laflu Ganflög", "Flyg fula fluga flyg, och den fula flugan flög"], ["Seck Slack Sari Enn Lacks Ask", "Sex laxar i en laxask"], ["Nugg Årja Åkläg Germ Ejoc Hså Versöt Peda Gar", "Nu går jag och lägger mig och sover sött i flera dagar"], ["Pa Kapp Appask App Säck", "Packa pappas kappsäck"], ["Kvi Stfrittk Va Stsk Aft", "Kvistfritt kvastskaft"]],
+ en:[["Pea Pulloo Liffing Lasso Zizz Shoe Dent Row Stones", "People who live in glass houses shouldn't throw stones"], ["Doan Cow Chore Chick Ins Be Forth Ay Hatch", "Don't count your chickens before they hatch"], ["Ah Roe Lings Tone Gat Hers Know Muss", "A rolling stone gathers no moss"], ["Thug Grassy Sall Ways Green Err Hon Thee Other Sigh Duff Thief Hence", "The grass is always greener on the other side of the fence"], ["Howma Chwood Wooda Woo Chuck Chuh Kiffa Wooja Kud Chuck Wood", "How much wood would a woodchuck chuck if a woodchuck could chuck wood?"], ["Shes Ell Sea Shell Sbye Thus He Shore", "She sells seashells by the seashore"]],
+ es:[["Elsie Loesta Enla Driya Dok Ienlo Desen Ladri Yara", "El cielo está enladrillado, ¿quién lo desenladrillará?"], ["Tres Tristest Igrest Ragab Ant Rigoe Nunt Rigal", "Tres tristes tigres tragaban trigo en un trigal"], ["Pab Litoc Lavoun Clavi Toen Lacal Bade Uncal Bito", "Pablito clavó un clavito en la calva de un calvito"], ["Dim Econk Ienan Dasi Ted Ire Kien Eres", "Dime con quién andas y te diré quién eres"], ["Nop Orm Uchom Adrug Aram Anes Emast Emp Rano", "No por mucho madrugar amanece más temprano"], ["Ca Maron Kes Eduer Mesel Oyeb Alac Orrien Te", "Camarón que se duerme se lo lleva la corriente"]]}};
+const LV={easy:{c:'var(--easy)',hex:'#2f7bff',s:'♦',r:'I',p:1},medium:{c:'var(--medium)',hex:'#ff8a1f',s:'♣',r:'II',p:2},hard:{c:'var(--hard)',hex:'#e5312f',s:'♥',r:'III',p:3},insane:{c:'#111',hex:'#d4af6a',s:'♠',r:'IV',p:5}};
+const LVKEYS=['easy','medium','hard','insane'];
+
+/* ================= I18N ================= */
+const T={
+en:{tagline:"Say it. Hear it. Crack it.",playOne:"Play on one phone",playMulti:"Host · every phone",join:"Join with code",rules:"How to play",setup:"Game setup",players:"Players",addPlayer:"Add player",howMany:"Number of players",difficulty:"Difficulty",choose:"Choose each turn",random:"Random",chooseHelp:"Each player picks their level before their turn — perfect when kids play along.",randomHelp:"Every player gets a random level each round. Insane is rare!",time:"Turn time",rounds:"Rounds",start:"Start game",shareCode:"Game code",shareHelp:"Everyone opens Decrypted on their phone, taps “Join with code” and enters:",continue:"Continue",enterCode:"Enter the code from the host's phone.",badCode:"That code doesn't look right.",whoAreYou:"Who are you?",seat:"Your player number",yourName:"Your name",round:"Round",of:"of",passTo:"Pass the phone to",yourTurn:"Your turn",tapReady:"Hand the phone over, then tap when ready.",ready:"I'm ready",startTurn:"Start my turn",chooseLevel:"Choose your level",yourLevel:"Your level this round",pts:"pts",perWord:"points per card",skip:"Skip",correct:"Correct",timeUp:"Time's up!",cracked:"phrases cracked",standings:"Standings",final:"Final result",winner:"Winner",nextRound:"Next",playAgain:"Play again",back:"Back",waitTurn:"Wait for your turn in the circle, then start.",doneMulti:"You're done! Compare scores with your friends.",lv_easy:"Easy",lv_medium:"Medium",lv_hard:"Hard",lv_insane:"Insane",onePhone:"One phone",everyPhone:"Every phone",player:"Player",quit:"Quit the game?",peek:"Tap for answer",
+rulesList:["The reader reads the scrambled text on the card OUT LOUD, exactly as written, again and again.","Everyone else listens to the SOUND and shouts the real word or phrase hiding inside.","The reader may only repeat the card text. No explaining, no hints! Faster, slower or louder is fine.","Stuck? Tap the dashed box to peek at the answer yourself. Correct = points, Skip = new card.","Blue ♦ = 1 pt · Orange ♣ = 2 pts · Red ♥ = 3 pts · Black ♠ = 5 pts.","Every-phone mode: the host shares a code and each phone gets its own cards from the same deck. No internet needed."]},
+sv:{tagline:"Säg det. Hör det. Knäck det.",playOne:"Spela på en telefon",playMulti:"Var värd · alla telefoner",join:"Gå med via kod",rules:"Så spelar du",setup:"Inställningar",players:"Spelare",addPlayer:"Lägg till spelare",howMany:"Antal spelare",difficulty:"Svårighetsgrad",choose:"Välj varje tur",random:"Slumpa",chooseHelp:"Varje spelare väljer nivå innan sin tur — perfekt när barnen är med.",randomHelp:"Alla får en slumpad nivå varje runda. Galet är sällsynt!",time:"Tid per tur",rounds:"Rundor",start:"Starta spelet",shareCode:"Spelkod",shareHelp:"Alla öppnar Decrypted, trycker på ”Gå med via kod” och skriver:",continue:"Fortsätt",enterCode:"Skriv koden från värdens telefon.",badCode:"Koden verkar inte stämma.",whoAreYou:"Vem är du?",seat:"Ditt spelarnummer",yourName:"Ditt namn",round:"Runda",of:"av",passTo:"Ge telefonen till",yourTurn:"Din tur",tapReady:"Lämna över telefonen och tryck när du är redo.",ready:"Jag är redo",startTurn:"Starta min tur",chooseLevel:"Välj din nivå",yourLevel:"Din nivå denna runda",pts:"p",perWord:"poäng per kort",skip:"Hoppa",correct:"Rätt",timeUp:"Tiden är ute!",cracked:"fraser knäckta",standings:"Ställning",final:"Slutresultat",winner:"Vinnare",nextRound:"Nästa",playAgain:"Spela igen",back:"Tillbaka",waitTurn:"Vänta på din tur i ringen och starta sedan.",doneMulti:"Klart! Jämför poängen med dina vänner.",lv_easy:"Lätt",lv_medium:"Medel",lv_hard:"Svår",lv_insane:"Galet",onePhone:"En telefon",everyPhone:"Alla telefoner",player:"Spelare",quit:"Avsluta spelet?",peek:"Tryck för svar",
+rulesList:["Läsaren läser den krypterade texten på kortet HÖGT, exakt som det står, om och om igen.","Alla andra lyssnar på LJUDET och ropar det riktiga ordet eller frasen som gömmer sig.","Läsaren får bara upprepa korttexten. Inga förklaringar! Snabbare, långsammare eller högre är okej.","Fast? Tryck på den streckade rutan för att se svaret. Rätt = poäng, Hoppa = nytt kort.","Blå ♦ = 1 p · Orange ♣ = 2 p · Röd ♥ = 3 p · Svart ♠ = 5 p.","Alla telefoner: värden delar en kod och varje telefon får egna kort ur samma kortlek. Inget internet behövs."]},
+es:{tagline:"Dilo. Escúchalo. Descífralo.",playOne:"Jugar en un móvil",playMulti:"Anfitrión · cada móvil",join:"Unirse con código",rules:"Cómo jugar",setup:"Configuración",players:"Jugadores",addPlayer:"Añadir jugador",howMany:"Número de jugadores",difficulty:"Dificultad",choose:"Elegir cada turno",random:"Aleatorio",chooseHelp:"Cada jugador elige su nivel antes de su turno — ideal si juegan niños.",randomHelp:"Cada jugador recibe un nivel aleatorio por ronda. ¡Locura es rara!",time:"Tiempo por turno",rounds:"Rondas",start:"Empezar",shareCode:"Código de partida",shareHelp:"Todos abren Decrypted, pulsan «Unirse con código» e introducen:",continue:"Continuar",enterCode:"Introduce el código del móvil anfitrión.",badCode:"Ese código no parece correcto.",whoAreYou:"¿Quién eres?",seat:"Tu número de jugador",yourName:"Tu nombre",round:"Ronda",of:"de",passTo:"Pasa el móvil a",yourTurn:"Tu turno",tapReady:"Pasa el móvil y pulsa cuando estés listo.",ready:"Estoy listo",startTurn:"Empezar mi turno",chooseLevel:"Elige tu nivel",yourLevel:"Tu nivel esta ronda",pts:"pts",perWord:"puntos por carta",skip:"Pasar",correct:"Acierto",timeUp:"¡Se acabó el tiempo!",cracked:"frases descifradas",standings:"Clasificación",final:"Resultado final",winner:"Ganador",nextRound:"Siguiente",playAgain:"Jugar otra vez",back:"Atrás",waitTurn:"Espera tu turno en el círculo y empieza.",doneMulti:"¡Listo! Compara puntos con tus amigos.",lv_easy:"Fácil",lv_medium:"Medio",lv_hard:"Difícil",lv_insane:"Locura",onePhone:"Un móvil",everyPhone:"Cada móvil",player:"Jugador",quit:"¿Salir de la partida?",peek:"Toca para ver",
+rulesList:["El lector lee el texto cifrado de la carta EN VOZ ALTA, tal cual, una y otra vez.","Los demás escuchan el SONIDO y gritan la palabra o frase real escondida.","El lector solo puede repetir el texto. ¡Sin explicar! Más rápido, lento o fuerte vale.","¿Atascado? Toca el recuadro para ver la respuesta. Acierto = puntos, Pasar = nueva carta.","Azul ♦ = 1 pt · Naranja ♣ = 2 pts · Rojo ♥ = 3 pts · Negro ♠ = 5 pts.","Modo cada móvil: el anfitrión comparte un código y cada móvil recibe sus cartas de la misma baraja. Sin internet."]}};
+
+/* ================= STATE ================= */
+const $=id=>document.getElementById(id);
+let S={lang:localStorage.dLang||'sv',players:[{name:'',score:0},{name:'',score:0}],time:60,rounds:3,diffMode:'choose',device:'single',seed:0,count:4,me:0,round:1,turn:0,used:{},muted:localStorage.dMute==='1'};
+const t=k=>T[S.lang][k]||T.en[k];
+const lvName=k=>t('lv_'+k);
+
+/* ================= AUDIO (synth) ================= */
+let AC;function ac(){if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}
+function tone(f,d=.12,type='sine',v=.2,when=0,slide){if(S.muted)return;const a=ac(),o=a.createOscillator(),g=a.createGain(),t0=a.currentTime+when;o.type=type;o.frequency.setValueAtTime(f,t0);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t0+d);g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v,t0+.01);g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(g).connect(a.destination);o.start(t0);o.stop(t0+d+.05)}
+function noise(d=.15,v=.15,hp=2000){if(S.muted)return;const a=ac(),b=a.createBuffer(1,a.sampleRate*d,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*(1-i/c.length);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();f.type='highpass';f.frequency.value=hp;g.gain.value=v;s.buffer=b;s.connect(f).connect(g).connect(a.destination);s.start()}
+const SFX={
+  tap:()=>tone(660,.06,'triangle',.12),
+  flip:()=>noise(.12,.25,3000),
+  ok:()=>{tone(880,.12,'triangle',.22);tone(1320,.22,'triangle',.2,.08)},
+  skip:()=>tone(300,.18,'sawtooth',.08,0,160),
+  tick:()=>tone(1500,.03,'square',.06),
+  tock:hi=>tone(hi?1100:700,.08,'square',.14),
+  go:()=>{[523,659,784,1046].forEach((f,i)=>tone(f,.18,'triangle',.18,i*.07))},
+  end:()=>{tone(180,.7,'sawtooth',.25,0,60);noise(.5,.2,400)},
+  fan:()=>{[392,523,659,784,1046,1318].forEach((f,i)=>tone(f,.4,'triangle',.14,i*.09))},
+  drum:()=>{for(let i=0;i<12;i++)tone(120+i*15,.05,'square',.1,i*.06)}};
+function buzz(p){navigator.vibrate&&navigator.vibrate(p)}
+
+/* ================= FX PARTICLES ================= */
+const cv=$('fx'),cx=cv.getContext('2d');let parts=[];
+function rs(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio}addEventListener('resize',rs);rs();
+function burst(x,y,cols,n=40,pow=9){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=Math.random()*pow+2;parts.push({x:x*devicePixelRatio,y:y*devicePixelRatio,vx:Math.cos(a)*s,vy:Math.sin(a)*s-4,l:1,c:cols[i%cols.length],r:Math.random()*5+3,rot:Math.random()*6})}if(!fxOn)loop()}
+let fxOn=false;function loop(){fxOn=true;cx.clearRect(0,0,cv.width,cv.height);parts=parts.filter(p=>p.l>0);for(const p of parts){p.vy+=.35;p.x+=p.vx*devicePixelRatio*.6;p.y+=p.vy*devicePixelRatio*.6;p.l-=.014;p.rot+=.2;cx.globalAlpha=Math.max(p.l,0);cx.fillStyle=p.c;cx.save();cx.translate(p.x,p.y);cx.rotate(p.rot);cx.fillRect(-p.r,-p.r/2,p.r*2*devicePixelRatio*.6,p.r*devicePixelRatio*.6);cx.restore()}if(parts.length)requestAnimationFrame(loop);else{fxOn=false;cx.clearRect(0,0,cv.width,cv.height)}}
+function flash(){const f=$('flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}
+
+/* ================= RNG ================= */
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(arr,r){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+/* ================= DECKS ================= */
+let decks={},ptr={};
+function buildDecks(){const r=S.device==='multi'?mulberry(S.seed):Math.random;LVKEYS.forEach(k=>{decks[k]=shuffle(W[k][S.lang].map((_,i)=>i),r);ptr[k]=S.device==='multi'?S.me:0})}
+function draw(k){const d=decks[k],step=S.device==='multi'?S.count:1;if(ptr[k]>=d.length){ptr[k]=ptr[k]%step;decks[k]=d.slice().reverse()}const w=W[k][S.lang][d[ptr[k]]];ptr[k]+=step;return w}
+function randomLevel(r){const x=r()*100;return x<35?'easy':x<70?'medium':x<92?'hard':'insane'}
+
+/* ================= CARD RENDER ================= */
+const sizeOf=x=>x.length>60?'xl':x.length>40?'l':x.length>24?'m':'';
+function cardHTML(k,word,opts={}){const L=LV[k];
+  if(opts.back)return `<div class="card back ${opts.cls||''}" style="--c:${L.hex==='#d4af6a'?'#141416':L.hex}"><div class="pattern"><div>${L.s} D ${L.s}</div></div></div>`;
+  return `<div class="card ${k==='insane'?'insane':''} ${opts.cls||''}" style="--c:${L.c}">
+  <div class="idx tl">${L.r}<small>${L.s}</small></div><div class="idx br">${L.r}<small>${L.s}</small></div>
+  <div class="face">${word?`<div class="word ${sizeOf(word[0])}">${word[0]}</div><div class="ans" onclick="this.classList.toggle('show')"><span>${t('peek')}</span><b>${word[1]}</b></div><div class="lvl">${lvName(k)} · ${L.p} ${t('pts')}</div>`:`<div class="bigsuit">${L.s}</div><div class="word" style="margin-top:14px">${lvName(k)}</div><div class="lvl">${L.p} ${t('perWord')}</div>`}</div></div>`}
+
+/* ================= NAV ================= */
+let hist=[];
+function go(id,push=true){const cur=document.querySelector('.screen.on');if(cur&&push)hist.push(cur.id.slice(2));document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$('s-'+id).classList.add('on')}
+document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(b)SFX.tap();
+  if(e.target.closest('[data-back]')){go(hist.pop()||'home',false)}
+  const g=e.target.closest('[data-go]');if(g){const v=g.dataset.go;if(v.startsWith('setup')){S.device=v==='setup-host'?'multi':'single';openSetup()}else go(v)}});
+
+/* ================= I18N APPLY ================= */
+function applyLang(){document.documentElement.lang=S.lang;document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t));
+  $('flags').innerHTML=[['sv','Svenska'],['en','English'],['es','Español']].map(([k,n])=>`<button class="${S.lang===k?'on':''}" data-l="${k}">${n}</button>`).join('');
+  $('rulesList').innerHTML=t('rulesList').map(r=>`<li>${r}</li>`).join('');renderFan()}
+$('flags').onclick=e=>{const l=e.target.dataset.l;if(l){S.lang=l;localStorage.dLang=l;applyLang()}};
+$('rulesLink').onclick=e=>{e.preventDefault();go('rules')};
+$('muteBtn').onclick=()=>{S.muted=!S.muted;localStorage.dMute=S.muted?'1':'0';$('muteBtn').textContent=S.muted?'🔇':'🔊'};
+$('muteBtn').textContent=S.muted?'🔇':'🔊';
+
+function renderFan(){const f=$('fan');f.innerHTML=LVKEYS.map(k=>cardHTML(k,'')).join('');
+  [...f.children].forEach((c,i)=>{c.style.transform=`rotate(${(i-1.5)*14}deg)`;c.style.transition='transform .6s cubic-bezier(.3,1.5,.5,1)';c.style.transitionDelay=i*80+'ms'})}
+$('fan').onclick=()=>{SFX.fan();[...$('fan').children].forEach((c,i)=>{c.style.transform=`rotate(${(i-1.5)*(12+Math.random()*4)}deg) translateY(${-Math.random()*12}px)`})};
+new ResizeObserver(([e])=>{const{width,height}=e.contentRect;if(height)$('fan').style.setProperty('--k',Math.min(1.1,width/320,height/270))}).observe($('fanwrap'));
+
+/* ================= SETUP ================= */
+function seg(el,opts,val,cb){el.innerHTML=opts.map(([v,l])=>`<button data-v="${v}" class="${String(v)===String(val)?'on':''}">${l}</button>`).join('');el.onclick=e=>{const v=e.target.dataset.v;if(v===undefined)return;[...el.children].forEach(b=>b.classList.toggle('on',b.dataset.v===v));cb(v)}}
+function openSetup(){const multi=S.device==='multi';$('setupKind').textContent=multi?t('everyPhone'):t('onePhone');
+  $('playersBlock').style.display=multi?'none':'';$('countBlock').style.display=multi?'':'none';
+  renderPlayers();
+  seg($('segCount'),[2,3,4,5,6,7,8,9].map(n=>[n,n]),S.count,v=>S.count=+v);
+  seg($('segDiff'),[['choose',t('choose')],['random',t('random')]],S.diffMode,v=>{S.diffMode=v;diffHelp()});diffHelp();
+  seg($('segTime'),[[30,'30s'],[45,'45s'],[60,'60s'],[90,'90s']],S.time,v=>S.time=+v);
+  seg($('segRounds'),[[1,1],[2,2],[3,3],[5,5],[8,8]],S.rounds,v=>S.rounds=+v);go('setup')}
+function diffHelp(){$('diffHelp').textContent=S.diffMode==='choose'?t('chooseHelp'):t('randomHelp')}
+function renderPlayers(){$('playerList').innerHTML=S.players.map((p,i)=>`<div class="player-row"><div class="pip">${i+1}</div><input maxlength="16" data-i="${i}" value="${p.name.replace(/"/g,'&quot;')}" placeholder="${t('player')} ${i+1}">${S.players.length>2?`<button class="x" data-del="${i}">×</button>`:''}</div>`).join('')}
+$('playerList').oninput=e=>{const i=e.target.dataset.i;if(i!==undefined)S.players[i].name=e.target.value};
+$('playerList').onclick=e=>{const d=e.target.dataset.del;if(d!==undefined){S.players.splice(+d,1);renderPlayers()}};
+$('addPlayer').onclick=()=>{if(S.players.length<12){S.players.push({name:'',score:0});renderPlayers();$('playerList').lastElementChild.querySelector('input').focus()}};
+$('setupGo').onclick=()=>{if(S.device==='single'){S.players.forEach((p,i)=>{p.name=p.name.trim()||`${t('player')} ${i+1}`;p.score=0});S.round=1;S.turn=0;buildDecks();toPass()}
+  else{S.seed=Math.floor(Math.random()*1679616);showCode()}};
+
+/* ================= CODE ================= */
+const TIMES=[30,45,60,90],RNDS=[1,2,3,5,8];
+function makeCode(){const s=S.seed.toString(36).toUpperCase().padStart(4,'0');return s+'-'+({sv:'S',en:'E',es:'P'})[S.lang]+S.count+TIMES.indexOf(S.time)+(S.diffMode==='random'?'R':'C')+RNDS.indexOf(S.rounds)}
+function parseCode(c){c=c.toUpperCase().replace(/[^0-9A-Z]/g,'');if(c.length!==9)return false;const seed=parseInt(c.slice(0,4),36),lang={S:'sv',E:'en',P:'es'}[c[4]],n=+c[5],ti=TIMES[+c[6]],dm={R:'random',C:'choose'}[c[7]],r=RNDS[+c[8]];
+  if(isNaN(seed)||!lang||!(n>=2)||!ti||!dm||!r)return false;Object.assign(S,{seed,lang,count:n,time:ti,diffMode:dm,rounds:r});return true}
+function showCode(){$('codeOut').textContent=makeCode();chips();go('code')}
+function chips(){$('codeChips').innerHTML=[`${S.count} ${t('players').toLowerCase()}`,`${S.time}s`,`${S.rounds} ${t('rounds').toLowerCase()}`,S.diffMode==='random'?t('random'):t('choose')].map(x=>`<span class="chip">${x}</span>`).join('')}
+$('codeContinue').onclick=openWho;
+$('codeIn').oninput=e=>{let v=e.target.value.toUpperCase().replace(/[^0-9A-Z]/g,'');if(v.length>4)v=v.slice(0,4)+'-'+v.slice(4);e.target.value=v.slice(0,10);$('joinErr').textContent=''};
+$('joinGo').onclick=()=>{if(parseCode($('codeIn').value)){S.device='multi';applyLang();openWho()}else{$('joinErr').textContent=t('badCode');buzz(80)}};
+function openWho(){seg($('segSeat'),Array.from({length:S.count},(_,i)=>[i,i+1]),S.me<S.count?S.me:0,v=>S.me=+v);if(S.me>=S.count)S.me=0;go('who')}
+$('whoGo').onclick=()=>{S.players=[{name:$('myName').value.trim()||`${t('player')} ${S.me+1}`,score:0}];S.round=1;S.turn=0;buildDecks();toPass()};
+
+/* ================= TURN FLOW ================= */
+let cur={};
+function curPlayer(){return S.players[S.device==='multi'?0:S.turn]}
+function toPass(){const p=curPlayer();$('roundPill').textContent=`${t('round')} ${S.round} ${t('of')} ${S.rounds}`;
+  if(S.device==='single'){$('passPre').textContent=t('passTo');$('passName').textContent=p.name;$('passSub').textContent=t('tapReady');$('passGo').textContent=t('ready')}
+  else{$('passPre').textContent=t('yourTurn');$('passName').textContent=p.name;$('passSub').textContent=t('waitTurn');$('passGo').textContent=t('startTurn')}
+  hist=[];go('pass',false)}
+$('passGo').onclick=()=>{ac();if(S.diffMode==='choose')showPick();else{
+  const r=S.device==='multi'?mulberry(S.seed+S.me*7919+S.round*104729):Math.random;cur.level=randomLevel(r);showReveal()}};
+function showPick(){$('pickWho').textContent=curPlayer().name;$('diffGrid').innerHTML=LVKEYS.map(k=>{const L=LV[k];return `<button class="mini ${k==='insane'?'insane':''}" data-k="${k}" style="--c:${L.c}"><div><div class="s">${L.s}</div><div class="n">${lvName(k)}</div><div class="p">${L.p} ${t('pts').toUpperCase()}</div></div></button>`}).join('');go('pick')}
+$('diffGrid').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;cur.level=b.dataset.k;startTurn()};
+function showReveal(){const k=cur.level;$('revealCard').innerHTML=cardHTML(k,'',{back:true});$('revealInfo').textContent='';$('revealGo').style.visibility='hidden';go('reveal');SFX.drum();
+  setTimeout(()=>{$('revealCard').innerHTML=cardHTML(k,'',{cls:'flip'});SFX.flip();if(k==='insane'){flash();buzz([60,40,120]);SFX.end()}else SFX.ok();
+    const r=$('revealCard').getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,k==='insane'?['#d4af6a','#fff','#111']:[LV[k].hex,'#f6f0e3','#d4af6a'],k==='insane'?90:40);
+    $('revealInfo').textContent=`${LV[k].p} ${t('perWord')}`;$('revealGo').style.visibility='visible'},900)}
+$('revealGo').onclick=startTurn;
+
+let timerId,left,words;
+function startTurn(){words=[];cur.pts=0;$('turnPts').textContent=0;$('playName').textContent=curPlayer().name;
+  $('timer').style.setProperty('--tc',LV[cur.level].hex);go('play');SFX.go();flash();buzz(40);nextCard(true);
+  left=S.time;const C=276.46,end=Date.now()+S.time*1000;let last=-1;
+  const tick=()=>{const ms=Math.max(0,end-Date.now());left=Math.ceil(ms/1000);$('bar').style.strokeDashoffset=C*(1-ms/(S.time*1000));$('tnum').textContent=left;
+    if(left!==last){last=left;if(left<=10&&left>0){SFX.tock(left<=3);buzz(left<=3?50:20)}else if(left>0&&left%2===0)SFX.tick()}
+    $('timer').classList.toggle('warn',left<=10);$('timer').classList.toggle('crit',left<=5);$('vig').classList.toggle('on',left<=5&&ms>0);
+    $('timer').style.setProperty('--tc',left<=10?'#e5312f':LV[cur.level].hex);
+    if(ms<=0)return endTurn();timerId=requestAnimationFrame(tick)};tick()}
+function nextCard(first,dir){const slot=$('cardSlot'),old=slot.firstElementChild;cur.word=draw(cur.level);
+  const put=()=>{slot.innerHTML=cardHTML(cur.level,cur.word,{cls:'flip'});SFX.flip()};
+  if(old&&!first){old.classList.add(dir);setTimeout(put,260)}else put()}
+$('okBtn').onclick=e=>{if(!$('s-play').classList.contains('on'))return;const p=LV[cur.level].p;cur.pts+=p;words.push([cur.word[1],1]);$('turnPts').textContent=cur.pts;SFX.ok();buzz(25);
+  const pl=document.createElement('div');pl.className='plus';pl.textContent='+'+p;pl.style.left='50%';pl.style.top='45%';document.body.appendChild(pl);setTimeout(()=>pl.remove(),900);
+  burst(innerWidth/2,innerHeight*.45,['#3ee08a','#d4af6a','#f6f0e3',LV[cur.level].hex],30,7);nextCard(false,'flyR')};
+$('skipBtn').onclick=()=>{if(!$('s-play').classList.contains('on'))return;words.push([cur.word[1],0]);SFX.skip();nextCard(false,'flyL')};
+function endTurn(){cancelAnimationFrame(timerId);$('vig').classList.remove('on');$('timer').classList.remove('warn','crit');SFX.end();buzz([200,80,200]);flash();
+  curPlayer().score+=cur.pts;const n=words.filter(w=>w[1]).length;$('sumPts').textContent='+'+cur.pts;$('sumInfo').textContent=`${n} ${t('cracked')} · ${lvName(cur.level)}`;
+  $('sumWords').innerHTML=words.map(([w,ok])=>`<span class="chip" style="opacity:${ok?1:.45}">${ok?'✓':'✗'} ${w}</span>`).join('');go('sum',false);
+  if(cur.pts>0)setTimeout(()=>burst(innerWidth/2,innerHeight*.35,['#d4af6a','#f6f0e3',LV[cur.level].hex],60,10),300)}
+$('sumGo').onclick=()=>{if(S.device==='single'){S.turn++;if(S.turn>=S.players.length){S.turn=0;S.round++;if(S.round>S.rounds)return showBoard(true);return showBoard(false)}toPass()}
+  else{S.round++;if(S.round>S.rounds)return showBoard(true);toPass()}};
+
+/* ================= BOARD ================= */
+let boardFinal=false;
+function showBoard(fin,peek){boardFinal=fin;const list=S.players.slice().sort((a,b)=>b.score-a.score);
+  $('boardTag').textContent=fin?t('final'):`${t('round')} ${Math.min(S.round,S.rounds)} ${t('of')} ${S.rounds}`;
+  $('boardTitle').textContent=fin?(S.device==='multi'?t('doneMulti'):`${t('winner')}: ${list[0].name}`):t('standings');
+  $('boardList').innerHTML=list.map((p,i)=>`<div class="row ${i===0?'first':''}" style="animation-delay:${i*80}ms"><div class="rank">${i===0?'♛':i+1}</div><div class="nm">${p.name}</div><div class="pts">${p.score}</div></div>`).join('');
+  $('boardBack').style.visibility=peek?'visible':'hidden';$('boardGo').style.display=peek?'none':'';
+  $('boardGo').textContent=fin?t('playAgain'):t('nextRound');go('board',false);
+  if(fin){SFX.fan();for(let i=0;i<4;i++)setTimeout(()=>burst(Math.random()*innerWidth,innerHeight*.3,['#d4af6a','#2f7bff','#ff8a1f','#e5312f','#f6f0e3'],70,12),i*350)}}
+$('boardGo').onclick=()=>{if(boardFinal){go('home',false);hist=[]}else toPass()};
+$('boardBtn').onclick=()=>showBoard(false,true);
+$('boardBack').onclick=()=>go('pass',false);
+$('quitBtn').onclick=()=>{if(confirm(t('quit'))){hist=[];go('home',false)}};
+
+/* ================= UPDATES (service worker) ================= */
+Object.assign(T.en,{newVersion:"A new version is available",update:"Update"});
+Object.assign(T.sv,{newVersion:"En ny version finns",update:"Uppdatera"});
+Object.assign(T.es,{newVersion:"Hay una nueva versión",update:"Actualizar"});
+if('serviceWorker' in navigator&&location.protocol!=='file:'){
+  let waiting,reloading=false;
+  const offer=w=>{waiting=w;$('updToast').classList.add('show')};
+  navigator.serviceWorker.register('sw.js').then(reg=>{
+    if(reg.waiting&&navigator.serviceWorker.controller)offer(reg.waiting);
+    reg.addEventListener('updatefound',()=>{const n=reg.installing;n.addEventListener('statechange',()=>{if(n.state==='installed'&&navigator.serviceWorker.controller)offer(n)})});
+    const check=()=>reg.update().catch(()=>{});
+    setInterval(check,15*60*1000);
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
+  });
+  $('updBtn').onclick=()=>{
+    if($('s-play').classList.contains('on'))return; // never interrupt a running turn
+    waiting&&waiting.postMessage('skipWaiting')};
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloading){reloading=true;location.reload()}});
+}
+applyLang();
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="online.js"></script>
+</body>
+</html>
