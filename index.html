@@ -66,7 +66,9 @@ h2{font-family:var(--serif);font-size:30px;font-weight:800;margin:8px 0 4px}
 .scroll{overflow-y:auto;flex:1;margin:0 -20px;padding:0 20px 20px;-webkit-overflow-scrolling:touch}
 .player-row{display:flex;gap:10px;align-items:center;margin-bottom:10px}
 .player-row .pip{width:34px;height:46px;border-radius:6px;background:var(--paper);color:var(--ink);font:800 15px var(--serif);display:grid;place-items:center;flex:none}
-.player-row input,.field{flex:1;width:100%;background:#ffffff0c;border:1px solid #ffffff20;border-radius:12px;padding:14px;color:var(--text);font:600 16px var(--sans);outline:none}
+.player-row input{flex:1;min-width:0}
+.field{flex:none;height:54px} /* never stretch to fill a column screen */
+.player-row input,.field{width:100%;background:#ffffff0c;border:1px solid #ffffff20;border-radius:12px;padding:14px;color:var(--text);font:600 16px var(--sans);outline:none}
 .field:focus,.player-row input:focus{border-color:var(--gold)}
 .x{width:40px;height:40px;border-radius:50%;border:0;background:#ffffff10;color:var(--muted);font-size:18px}
 .add{border:1px dashed #ffffff35;background:none;color:var(--muted);border-radius:12px;padding:13px;width:100%;font:600 14px var(--sans)}
