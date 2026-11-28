@@ -14,6 +14,6 @@ npm run dev
 
 ## Deploy
 ```
-firebase deploy
+npm run deploy
 ```
-Bump `VERSION` in `sw.js` on every release so installed phones offer the update.
+The script checks the code, bumps `VERSION` in `sw.js`, deploys hosting and database rules, then verifies the database and the live site. Run `firebase login` first on a new computer.

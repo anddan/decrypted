@@ -2,7 +2,7 @@
   "database": { "rules": "database.rules.json" },
   "hosting": {
     "public": ".",
-    "ignore": ["firebase.json", "database.rules.json", "package.json", "README.md", "**/.*", "**/.*/**", "**/node_modules/**", "*.log"],
+    "ignore": ["firebase.json", "database.rules.json", "package.json", "README.md", "scripts/**", "**/.*", "**/.*/**", "**/node_modules/**", "*.log"],
     "headers": [
       { "source": "**", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }
     ]
