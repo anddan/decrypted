@@ -1,5 +1,5 @@
 // Bump VERSION on every release – phones detect the change and offer an update.
-const VERSION = 'decrypted-v1.3.16';
+const VERSION = 'decrypted-v1.3.17';
 const FILES = ['./', 'index.html', 'icon.svg', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'online.js', 'cards.js', 'firebase-config.js'];
 
 self.addEventListener('install', e => {
