@@ -12,12 +12,25 @@ const step = msg => console.log('\n▸ ' + msg);
 step('Checking the code');
 try {
   for (const m of read('index.html').matchAll(/<script>([\s\S]*?)<\/script>/g)) new Function(m[1]);
-  for (const f of ['online.js', 'sw.js', 'firebase-config.js']) new Function(read(f));
+  for (const f of ['cards.js', 'online.js', 'sw.js', 'firebase-config.js']) new Function(read(f));
   JSON.parse(read('database.rules.json')); JSON.parse(read('firebase.json')); JSON.parse(read('manifest.json'));
 } catch (e) { fail('Syntax error: ' + e.message); }
 const dbUrl = read('firebase-config.js').match(/databaseURL:\s*"([^"]+)"/)?.[1];
 if (!dbUrl) fail('databaseURL is missing in firebase-config.js');
 console.log('  OK');
+
+step('Checking the cards (no answer may appear twice in a language)');
+const W = new Function(read('cards.js') + ';return W')();
+for (const lang of ['sv', 'en', 'es']) {
+  const seen = new Map(); let n = 0;
+  for (const level of Object.keys(W)) for (const [cipher, answer] of W[level][lang]) {
+    const key = answer.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+    if (!cipher || !key) fail(`Empty card in ${lang}/${level}`);
+    if (seen.has(key)) fail(`"${answer}" is in both ${lang}/${seen.get(key)} and ${lang}/${level}`);
+    seen.set(key, level); n++;
+  }
+  console.log(`  ${lang}: ${n} unique cards`);
+}
 
 step('Bumping the app version (installed phones will be offered the update)');
 const before = read('sw.js');

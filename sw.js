@@ -1,6 +1,6 @@
 // Bump VERSION on every release – phones detect the change and offer an update.
-const VERSION = 'decrypted-v1.3.9';
-const FILES = ['./', 'index.html', 'icon.svg', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'online.js', 'firebase-config.js'];
+const VERSION = 'decrypted-v1.3.11';
+const FILES = ['./', 'index.html', 'icon.svg', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'online.js', 'cards.js', 'firebase-config.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)));

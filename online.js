@@ -234,12 +234,17 @@ function finishTurn() {
 
 /* ---------- reader: draws cards. The reader's screen never shows an unsolved answer. ---------- */
 let drawing = false;
+/* The room remembers every card it has shown ("used"), so a card cannot come back. */
 function drawOnline(level) {
-  return ref.child('ptr/' + level).transaction(v => (v || 0) + 1).then(r => {
-    const i = r.snapshot.val() - 1, list = W[level][room.settings.lang];
-    const deck = shuffle(list.map((_, k) => k), mulberry(room.seed + LVKEYS.indexOf(level) * 7919));
-    return list[deck[i % list.length]];
-  });
+  const lang = room.settings.lang;
+  const deckOf = l => shuffle(W[l][lang].map((_, k) => k), mulberry(room.seed + LVKEYS.indexOf(l) * 7919));
+  let pick;
+  return ref.child('used').transaction(v => {
+    let used = v || {};
+    pick = pickCard(deckOf, level, used);
+    if (!pick) { used = {}; pick = pickCard(deckOf, level, used); }
+    return { ...used, [pick.key]: true };
+  }, undefined, false).then(() => W[pick.level][lang][pick.index]);
 }
 function pushFeed(ev) { ref.child('feed').push().set({ by: me, ...ev, tk: room.state.ver, ts: SV }); }
 async function readerNext() {
