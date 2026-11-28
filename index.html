@@ -44,10 +44,12 @@ h1.logo span{color:var(--gold)}
 .rule{display:flex;align-items:center;gap:10px;margin-top:10px;color:var(--gold);font-size:12px}
 .rule::before,.rule::after{content:"";width:46px;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
 .rule::after{transform:scaleX(-1)}
-.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translate(-50%,150%);z-index:40;display:flex;gap:12px;align-items:center;
-  background:#1b2130;border:1px solid #d4af6a66;border-radius:16px;padding:12px 12px 12px 16px;box-shadow:0 20px 40px #000a;transition:transform .4s cubic-bezier(.2,1.3,.4,1);width:max-content;max-width:92vw}
-.toast.show{transform:translate(-50%,0)}
-.toast button{border:0;border-radius:10px;padding:10px 14px;font:800 13px var(--sans);background:var(--gold);color:#1a1408}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10px);transform:translate(-50%,-12px);opacity:0;visibility:hidden;z-index:40;display:flex;gap:12px;align-items:center;
+  background:#1b2130;border:1px solid #d4af6a66;border-radius:16px;padding:10px 10px 10px 16px;box-shadow:0 20px 40px #000a;font-size:14px;transition:transform .4s cubic-bezier(.2,1.3,.4,1),opacity .25s,visibility .25s;width:max-content;max-width:92vw}
+.toast.show{transform:translate(-50%,0);opacity:1;visibility:visible}
+body:not(:has(#s-home.on)) .toast{opacity:0;visibility:hidden}
+.toast button{flex:none;border:0;border-radius:10px;min-height:44px;padding:10px 16px;font:800 13px var(--sans);background:var(--gold);color:#1a1408}
+.toast button:disabled{opacity:.6}
 .tag{color:var(--muted);letter-spacing:4px;text-transform:uppercase;font-size:11px;margin-top:10px}
 h2{font-family:var(--serif);font-size:30px;font-weight:800;margin:8px 0 4px}
 .sub{color:var(--muted);font-size:14px}
@@ -199,6 +201,7 @@ html.standalone,html.standalone body{height:100vh}
 </head>
 <body>
 <div class="vignette" id="vig"></div><div class="flash" id="flash"></div><canvas id="fx"></canvas>
+<div class="toast" id="updToast" role="status"><span data-t="newVersion"></span><button id="updBtn" data-t="update"></button></div>
 <div id="app">
 
 <!-- HOME -->
@@ -209,7 +212,6 @@ html.standalone,html.standalone body{height:100vh}
     <path class="off" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg></button></div>
   <div class="brand"><h1 class="wordmark">Decrypted</h1><div class="rule">♦ ♣ ♥ ♠</div><div class="tag" data-t="tagline"></div></div>
   <div class="fanwrap" id="fanwrap"><div class="fan" id="fan"></div></div>
-  <div class="toast" id="updToast"><span data-t="newVersion"></span><button id="updBtn" data-t="update"></button></div>
   <div class="stack">
     <button class="btn" data-go="setup-single" data-t="playOne"></button>
     <button class="btn ghost" data-go="setup-host" data-t="playMulti"></button>
@@ -543,19 +545,32 @@ Object.assign(T.en,{newVersion:"A new version is available",update:"Update"});
 Object.assign(T.sv,{newVersion:"En ny version finns",update:"Uppdatera"});
 Object.assign(T.es,{newVersion:"Hay una nueva versión",update:"Actualizar"});
 if('serviceWorker' in navigator&&location.protocol!=='file:'){
-  let waiting,reloading=false;
-  const offer=w=>{waiting=w;$('updToast').classList.add('show')};
+  let reloading=false,registration;
+  const opened=Date.now();
+  let controlled=!!navigator.serviceWorker.controller; // false only until the very first install
+  const reload=()=>{if(!reloading){reloading=true;location.reload()}};
+  const onHome=()=>$('s-home').classList.contains('on');
+  const apply=()=>{
+    $('updBtn').disabled=true;
+    const w=registration&&registration.waiting; // always the newest one
+    if(w)w.postMessage('skipWaiting');
+    setTimeout(reload,w?2500:0)}; // fallback if iOS never reports the switch
+  const offer=()=>{
+    // just opened the app and nothing is going on: update right away, once per version check
+    if(Date.now()-opened<6000&&onHome()&&Date.now()-(+sessionStorage.dUpd||0)>60000){sessionStorage.dUpd=Date.now();apply()}
+    else $('updToast').classList.add('show')};
   navigator.serviceWorker.register('sw.js').then(reg=>{
-    if(reg.waiting&&navigator.serviceWorker.controller)offer(reg.waiting);
-    reg.addEventListener('updatefound',()=>{const n=reg.installing;n.addEventListener('statechange',()=>{if(n.state==='installed'&&navigator.serviceWorker.controller)offer(n)})});
+    registration=reg;
+    if(reg.waiting&&controlled)offer();
+    reg.addEventListener('updatefound',()=>{const n=reg.installing;n.addEventListener('statechange',()=>{if(n.state==='installed'&&navigator.serviceWorker.controller)offer()})});
     const check=()=>reg.update().catch(()=>{});
+    check();
     setInterval(check,15*60*1000);
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
   });
-  $('updBtn').onclick=()=>{
-    if($('s-play').classList.contains('on'))return; // never interrupt a running turn
-    waiting&&waiting.postMessage('skipWaiting')};
-  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloading){reloading=true;location.reload()}});
+  $('updBtn').onclick=apply;
+  // the very first install also takes control: no reload needed then
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(controlled)reload();controlled=true});
 }
 applyLang();
 </script>

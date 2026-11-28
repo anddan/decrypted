@@ -45,8 +45,17 @@ check((await call('rooms.json')).status === 401, 'rooms cannot be listed');
 
 step('Checking the live site');
 const site = 'https://' + JSON.parse(read('firebase.json')).hosting.site + '.web.app';
-check((await fetch(site + '/sw.js', { cache: 'no-store' }).then(r => r.text())).includes(version), `${site} serves ${version}`);
-check((await fetch(site + '/online.js', { cache: 'no-store' }).then(r => r.text())) === read('online.js'), 'online.js is up to date');
+// the CDN can need a few seconds after a release, so try again before calling it a failure
+const eventually = async test => {
+  for (let i = 0; i < 10; i++) {
+    if (await test().catch(() => false)) return true;
+    await new Promise(r => setTimeout(r, 3000));
+  }
+  return false;
+};
+const live = f => fetch(`${site}/${f}`, { cache: 'no-store' }).then(r => r.text());
+check(await eventually(async () => (await live('sw.js')).includes(version)), `${site} serves ${version}`);
+check(await eventually(async () => (await live('online.js')) === read('online.js')), 'online.js is up to date');
 
 if (bad) fail(bad + ' check(s) failed.');
 console.log('\n✓ Deployed: ' + site + '\n  Remember to commit sw.js and your changes to git.');
