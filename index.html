@@ -92,6 +92,7 @@ h2{font-family:var(--serif);font-size:30px;font-weight:800;margin:8px 0 4px}
 .card.insane::before{border-color:var(--gold);opacity:.8}
 .card.insane .idx,.card.insane .lvl,.card.insane .bigsuit{color:var(--gold)}
 .card.back{background:var(--c);}
+.card.insane,.card.back{box-shadow:0 30px 60px #0009,0 0 0 1px #00000014} /* no white top edge on dark cards */
 .card.back .pattern{position:absolute;inset:16px;border-radius:12px;border:2px solid #ffffff70;
   background:repeating-linear-gradient(45deg,#ffffff1c 0 6px,transparent 6px 12px),repeating-linear-gradient(-45deg,#ffffff1c 0 6px,transparent 6px 12px);display:grid;place-items:center}
 .card.back .pattern div{font:800 22px var(--serif);color:#fff;letter-spacing:3px;background:var(--c);padding:10px 16px;border:2px solid #ffffff90;border-radius:10px}
