@@ -1,5 +1,5 @@
 // Bump VERSION on every release – phones detect the change and offer an update.
-const VERSION = 'decrypted-v1.1.0';
+const VERSION = 'decrypted-v1.2.0';
 const FILES = ['./', 'index.html', 'logo.svg', 'icon.svg', 'manifest.json', 'online.js', 'firebase-config.js'];
 
 self.addEventListener('install', e => {

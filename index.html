@@ -165,6 +165,29 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:25}
 #ocard{width:100%}
 #cardSlot .card,#ocard .card{width:min(78vw,330px,71cqh)}
 @media (max-height:700px){#s-home .btn{padding:13px;font-size:14px}#s-home .btn+.btn,#s-home .stack>*+*{margin-top:8px}#s-home .flags{margin-top:12px}}
+/* sound button */
+.sound{display:grid;place-items:center;border-color:#d4af6a66;background:linear-gradient(180deg,#ffffff12,#ffffff05);box-shadow:inset 0 1px 0 #ffffff14,0 6px 16px #0006;transition:transform .12s,border-color .3s}
+.sound:active{transform:scale(.92)}
+.sound svg{width:22px;height:22px;fill:none;stroke:var(--gold);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sound .spk{fill:var(--gold);stroke-width:1.2}
+.sound .off{display:none}
+.sound.muted{border-color:#ffffff22}
+.sound.muted svg{stroke:var(--muted)}
+.sound.muted .spk{fill:var(--muted)}
+.sound.muted .on{display:none}.sound.muted .off{display:block}
+/* language menu */
+.flags{position:relative;display:flex;justify-content:center;z-index:10}
+.flag{width:27px;height:18px;border-radius:3px;box-shadow:0 0 0 1px #ffffff30;flex:none}
+.flags .langbtn{display:flex;align-items:center;gap:10px;min-width:170px;justify-content:center;border-color:#d4af6a66;padding:10px 18px}
+.chev{width:12px;height:8px;fill:none;stroke:var(--gold);stroke-width:1.8;stroke-linecap:round;transition:transform .25s}
+.flags.open .chev{transform:rotate(180deg)}
+.langmenu{position:absolute;left:50%;bottom:calc(100% + 10px);width:230px;max-height:50vh;overflow-y:auto;padding:6px;border-radius:18px;background:#1b2130;border:1px solid #d4af6a55;box-shadow:0 24px 50px #000c;
+  opacity:0;visibility:hidden;transform:translate(-50%,10px) scale(.96);transform-origin:bottom center;transition:opacity .2s,transform .25s cubic-bezier(.2,1.4,.4,1),visibility .2s}
+.flags.open .langmenu{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.flags .langmenu button{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;border-radius:12px;padding:13px 12px;font-size:15px;text-align:left}
+.flags .langmenu button i{margin-left:auto;font-style:normal;color:var(--gold);opacity:0}
+.flags .langmenu button.on{background:#d4af6a1c;color:var(--gold)}
+.flags .langmenu button.on i{opacity:1}
 </style>
 </head>
 <body>
@@ -173,7 +196,10 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:25}
 
 <!-- HOME -->
 <section class="screen on" id="s-home">
-  <div class="top"><img class="toplogo" src="logo.svg" alt=""><button class="icon-btn" id="muteBtn">🔊</button></div>
+  <div class="top"><img class="toplogo" src="logo.svg" alt=""><button class="icon-btn sound" id="muteBtn" aria-label="Sound"><svg viewBox="0 0 24 24" aria-hidden="true">
+    <path class="spk" d="M4 9.2h3.2L12 5.2v13.6l-4.8-4H4z"/>
+    <g class="on"><path d="M15.3 9.2a4 4 0 0 1 0 5.6"/><path d="M17.9 6.8a7.6 7.6 0 0 1 0 10.4"/></g>
+    <path class="off" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg></button></div>
   <div class="brand"><h1 class="wordmark">Decrypted</h1><div class="rule">♦ ♣ ♥ ♠</div><div class="tag" data-t="tagline"></div></div>
   <div class="fanwrap" id="fanwrap"><div class="fan" id="fan"></div></div>
   <div class="toast" id="updToast"><span data-t="newVersion"></span><button id="updBtn" data-t="update"></button></div>
@@ -329,11 +355,11 @@ const LVKEYS=['easy','medium','hard','insane'];
 
 /* ================= I18N ================= */
 const T={
-en:{tagline:"Say it. Hear it. Crack it.",playOne:"Play on one phone",playMulti:"Host · every phone",join:"Join with code",rules:"How to play",setup:"Game setup",players:"Players",addPlayer:"Add player",howMany:"Number of players",difficulty:"Difficulty",choose:"Choose each turn",random:"Random",chooseHelp:"Each player picks their level before their turn — perfect when kids play along.",randomHelp:"Every player gets a random level each round. Insane is rare!",time:"Turn time",rounds:"Rounds",start:"Start game",shareCode:"Game code",shareHelp:"Everyone opens Decrypted on their phone, taps “Join with code” and enters:",continue:"Continue",enterCode:"Enter the code from the host's phone.",badCode:"That code doesn't look right.",whoAreYou:"Who are you?",seat:"Your player number",yourName:"Your name",round:"Round",of:"of",passTo:"Pass the phone to",yourTurn:"Your turn",tapReady:"Hand the phone over, then tap when ready.",ready:"I'm ready",startTurn:"Start my turn",chooseLevel:"Choose your level",yourLevel:"Your level this round",pts:"pts",perWord:"points per card",skip:"Skip",correct:"Correct",timeUp:"Time's up!",cracked:"phrases cracked",standings:"Standings",final:"Final result",winner:"Winner",nextRound:"Next",playAgain:"Play again",back:"Back",waitTurn:"Wait for your turn in the circle, then start.",doneMulti:"You're done! Compare scores with your friends.",lv_easy:"Easy",lv_medium:"Medium",lv_hard:"Hard",lv_insane:"Insane",onePhone:"One phone",everyPhone:"Every phone",player:"Player",quit:"Quit the game?",peek:"Tap for answer",
+en:{tagline:"Say it. Hear it. Crack it.",playOne:"Play on one phone",playMulti:"Create room",join:"Join with code",rules:"How to play",setup:"Game setup",players:"Players",addPlayer:"Add player",howMany:"Number of players",difficulty:"Difficulty",choose:"Choose each turn",random:"Random",chooseHelp:"Each player picks their level before their turn — perfect when kids play along.",randomHelp:"Every player gets a random level each round. Insane is rare!",time:"Turn time",rounds:"Rounds",start:"Start game",shareCode:"Game code",shareHelp:"Everyone opens Decrypted on their phone, taps “Join with code” and enters:",continue:"Continue",enterCode:"Enter the code from the host's phone.",badCode:"That code doesn't look right.",whoAreYou:"Who are you?",seat:"Your player number",yourName:"Your name",round:"Round",of:"of",passTo:"Pass the phone to",yourTurn:"Your turn",tapReady:"Hand the phone over, then tap when ready.",ready:"I'm ready",startTurn:"Start my turn",chooseLevel:"Choose your level",yourLevel:"Your level this round",pts:"pts",perWord:"points per card",skip:"Skip",correct:"Correct",timeUp:"Time's up!",cracked:"phrases cracked",standings:"Standings",final:"Final result",winner:"Winner",nextRound:"Next",playAgain:"Play again",back:"Back",waitTurn:"Wait for your turn in the circle, then start.",doneMulti:"You're done! Compare scores with your friends.",lv_easy:"Easy",lv_medium:"Medium",lv_hard:"Hard",lv_insane:"Insane",onePhone:"One phone",everyPhone:"Every phone",player:"Player",quit:"Quit the game?",peek:"Tap for answer",
 rulesList:["The reader reads the scrambled text on the card OUT LOUD, exactly as written, again and again.","Everyone else listens to the SOUND and shouts the real word or phrase hiding inside.","The reader may only repeat the card text. No explaining, no hints! Faster, slower or louder is fine.","Stuck? Tap the dashed box to peek at the answer yourself. Correct = points, Skip = new card.","Blue ♦ = 1 pt · Orange ♣ = 2 pts · Red ♥ = 3 pts · Black ♠ = 5 pts.","Every-phone mode: the host shares a code and each phone gets its own cards from the same deck. No internet needed."]},
-sv:{tagline:"Säg det. Hör det. Knäck det.",playOne:"Spela på en telefon",playMulti:"Var värd · alla telefoner",join:"Gå med via kod",rules:"Så spelar du",setup:"Inställningar",players:"Spelare",addPlayer:"Lägg till spelare",howMany:"Antal spelare",difficulty:"Svårighetsgrad",choose:"Välj varje tur",random:"Slumpa",chooseHelp:"Varje spelare väljer nivå innan sin tur — perfekt när barnen är med.",randomHelp:"Alla får en slumpad nivå varje runda. Galet är sällsynt!",time:"Tid per tur",rounds:"Rundor",start:"Starta spelet",shareCode:"Spelkod",shareHelp:"Alla öppnar Decrypted, trycker på ”Gå med via kod” och skriver:",continue:"Fortsätt",enterCode:"Skriv koden från värdens telefon.",badCode:"Koden verkar inte stämma.",whoAreYou:"Vem är du?",seat:"Ditt spelarnummer",yourName:"Ditt namn",round:"Runda",of:"av",passTo:"Ge telefonen till",yourTurn:"Din tur",tapReady:"Lämna över telefonen och tryck när du är redo.",ready:"Jag är redo",startTurn:"Starta min tur",chooseLevel:"Välj din nivå",yourLevel:"Din nivå denna runda",pts:"p",perWord:"poäng per kort",skip:"Hoppa",correct:"Rätt",timeUp:"Tiden är ute!",cracked:"fraser knäckta",standings:"Ställning",final:"Slutresultat",winner:"Vinnare",nextRound:"Nästa",playAgain:"Spela igen",back:"Tillbaka",waitTurn:"Vänta på din tur i ringen och starta sedan.",doneMulti:"Klart! Jämför poängen med dina vänner.",lv_easy:"Lätt",lv_medium:"Medel",lv_hard:"Svår",lv_insane:"Galet",onePhone:"En telefon",everyPhone:"Alla telefoner",player:"Spelare",quit:"Avsluta spelet?",peek:"Tryck för svar",
+sv:{tagline:"Säg det. Hör det. Knäck det.",playOne:"Spela på en telefon",playMulti:"Skapa rum",join:"Gå med via kod",rules:"Så spelar du",setup:"Inställningar",players:"Spelare",addPlayer:"Lägg till spelare",howMany:"Antal spelare",difficulty:"Svårighetsgrad",choose:"Välj varje tur",random:"Slumpa",chooseHelp:"Varje spelare väljer nivå innan sin tur — perfekt när barnen är med.",randomHelp:"Alla får en slumpad nivå varje runda. Galet är sällsynt!",time:"Tid per tur",rounds:"Rundor",start:"Starta spelet",shareCode:"Spelkod",shareHelp:"Alla öppnar Decrypted, trycker på ”Gå med via kod” och skriver:",continue:"Fortsätt",enterCode:"Skriv koden från värdens telefon.",badCode:"Koden verkar inte stämma.",whoAreYou:"Vem är du?",seat:"Ditt spelarnummer",yourName:"Ditt namn",round:"Runda",of:"av",passTo:"Ge telefonen till",yourTurn:"Din tur",tapReady:"Lämna över telefonen och tryck när du är redo.",ready:"Jag är redo",startTurn:"Starta min tur",chooseLevel:"Välj din nivå",yourLevel:"Din nivå denna runda",pts:"p",perWord:"poäng per kort",skip:"Hoppa",correct:"Rätt",timeUp:"Tiden är ute!",cracked:"fraser knäckta",standings:"Ställning",final:"Slutresultat",winner:"Vinnare",nextRound:"Nästa",playAgain:"Spela igen",back:"Tillbaka",waitTurn:"Vänta på din tur i ringen och starta sedan.",doneMulti:"Klart! Jämför poängen med dina vänner.",lv_easy:"Lätt",lv_medium:"Medel",lv_hard:"Svår",lv_insane:"Galet",onePhone:"En telefon",everyPhone:"Alla telefoner",player:"Spelare",quit:"Avsluta spelet?",peek:"Tryck för svar",
 rulesList:["Läsaren läser den krypterade texten på kortet HÖGT, exakt som det står, om och om igen.","Alla andra lyssnar på LJUDET och ropar det riktiga ordet eller frasen som gömmer sig.","Läsaren får bara upprepa korttexten. Inga förklaringar! Snabbare, långsammare eller högre är okej.","Fast? Tryck på den streckade rutan för att se svaret. Rätt = poäng, Hoppa = nytt kort.","Blå ♦ = 1 p · Orange ♣ = 2 p · Röd ♥ = 3 p · Svart ♠ = 5 p.","Alla telefoner: värden delar en kod och varje telefon får egna kort ur samma kortlek. Inget internet behövs."]},
-es:{tagline:"Dilo. Escúchalo. Descífralo.",playOne:"Jugar en un móvil",playMulti:"Anfitrión · cada móvil",join:"Unirse con código",rules:"Cómo jugar",setup:"Configuración",players:"Jugadores",addPlayer:"Añadir jugador",howMany:"Número de jugadores",difficulty:"Dificultad",choose:"Elegir cada turno",random:"Aleatorio",chooseHelp:"Cada jugador elige su nivel antes de su turno — ideal si juegan niños.",randomHelp:"Cada jugador recibe un nivel aleatorio por ronda. ¡Locura es rara!",time:"Tiempo por turno",rounds:"Rondas",start:"Empezar",shareCode:"Código de partida",shareHelp:"Todos abren Decrypted, pulsan «Unirse con código» e introducen:",continue:"Continuar",enterCode:"Introduce el código del móvil anfitrión.",badCode:"Ese código no parece correcto.",whoAreYou:"¿Quién eres?",seat:"Tu número de jugador",yourName:"Tu nombre",round:"Ronda",of:"de",passTo:"Pasa el móvil a",yourTurn:"Tu turno",tapReady:"Pasa el móvil y pulsa cuando estés listo.",ready:"Estoy listo",startTurn:"Empezar mi turno",chooseLevel:"Elige tu nivel",yourLevel:"Tu nivel esta ronda",pts:"pts",perWord:"puntos por carta",skip:"Pasar",correct:"Acierto",timeUp:"¡Se acabó el tiempo!",cracked:"frases descifradas",standings:"Clasificación",final:"Resultado final",winner:"Ganador",nextRound:"Siguiente",playAgain:"Jugar otra vez",back:"Atrás",waitTurn:"Espera tu turno en el círculo y empieza.",doneMulti:"¡Listo! Compara puntos con tus amigos.",lv_easy:"Fácil",lv_medium:"Medio",lv_hard:"Difícil",lv_insane:"Locura",onePhone:"Un móvil",everyPhone:"Cada móvil",player:"Jugador",quit:"¿Salir de la partida?",peek:"Toca para ver",
+es:{tagline:"Dilo. Escúchalo. Descífralo.",playOne:"Jugar en un móvil",playMulti:"Crear sala",join:"Unirse con código",rules:"Cómo jugar",setup:"Configuración",players:"Jugadores",addPlayer:"Añadir jugador",howMany:"Número de jugadores",difficulty:"Dificultad",choose:"Elegir cada turno",random:"Aleatorio",chooseHelp:"Cada jugador elige su nivel antes de su turno — ideal si juegan niños.",randomHelp:"Cada jugador recibe un nivel aleatorio por ronda. ¡Locura es rara!",time:"Tiempo por turno",rounds:"Rondas",start:"Empezar",shareCode:"Código de partida",shareHelp:"Todos abren Decrypted, pulsan «Unirse con código» e introducen:",continue:"Continuar",enterCode:"Introduce el código del móvil anfitrión.",badCode:"Ese código no parece correcto.",whoAreYou:"¿Quién eres?",seat:"Tu número de jugador",yourName:"Tu nombre",round:"Ronda",of:"de",passTo:"Pasa el móvil a",yourTurn:"Tu turno",tapReady:"Pasa el móvil y pulsa cuando estés listo.",ready:"Estoy listo",startTurn:"Empezar mi turno",chooseLevel:"Elige tu nivel",yourLevel:"Tu nivel esta ronda",pts:"pts",perWord:"puntos por carta",skip:"Pasar",correct:"Acierto",timeUp:"¡Se acabó el tiempo!",cracked:"frases descifradas",standings:"Clasificación",final:"Resultado final",winner:"Ganador",nextRound:"Siguiente",playAgain:"Jugar otra vez",back:"Atrás",waitTurn:"Espera tu turno en el círculo y empieza.",doneMulti:"¡Listo! Compara puntos con tus amigos.",lv_easy:"Fácil",lv_medium:"Medio",lv_hard:"Difícil",lv_insane:"Locura",onePhone:"Un móvil",everyPhone:"Cada móvil",player:"Jugador",quit:"¿Salir de la partida?",peek:"Toca para ver",
 rulesList:["El lector lee el texto cifrado de la carta EN VOZ ALTA, tal cual, una y otra vez.","Los demás escuchan el SONIDO y gritan la palabra o frase real escondida.","El lector solo puede repetir el texto. ¡Sin explicar! Más rápido, lento o fuerte vale.","¿Atascado? Toca el recuadro para ver la respuesta. Acierto = puntos, Pasar = nueva carta.","Azul ♦ = 1 pt · Naranja ♣ = 2 pts · Rojo ♥ = 3 pts · Negro ♠ = 5 pts.","Modo cada móvil: el anfitrión comparte un código y cada móvil recibe sus cartas de la misma baraja. Sin internet."]}};
 
 /* ================= STATE ================= */
@@ -391,14 +417,30 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(b)
   if(e.target.closest('[data-back]')){go(hist.pop()||'home',false)}
   const g=e.target.closest('[data-go]');if(g){const v=g.dataset.go;if(v.startsWith('setup')){S.device=v==='setup-host'?'multi':'single';openSetup()}else go(v)}});
 
+/* ================= LANGUAGE MENU ================= */
+const flagSVG=body=>`<svg class="flag" viewBox="0 0 30 20" aria-hidden="true">${body}</svg>`;
+const LANGS=[
+ {k:'sv',n:'Svenska',f:flagSVG('<path fill="#006aa7" d="M0 0h30v20H0z"/><path fill="#fecc00" d="M9 0h4v20H9zM0 8h30v4H0z"/>')},
+ {k:'en',n:'English',f:flagSVG('<path fill="#012169" d="M0 0h30v20H0z"/><path stroke="#fff" stroke-width="4" d="M0 0l30 20M30 0L0 20"/><path stroke="#c8102e" stroke-width="1.6" d="M0 0l30 20M30 0L0 20"/><path stroke="#fff" stroke-width="6.6" d="M15 0v20M0 10h30"/><path stroke="#c8102e" stroke-width="4" d="M15 0v20M0 10h30"/>')},
+ {k:'es',n:'Español',f:flagSVG('<path fill="#aa151b" d="M0 0h30v20H0z"/><path fill="#f1bf00" d="M0 5h30v10H0z"/>')}];
+function renderLangMenu(){const c=LANGS.find(l=>l.k===S.lang)||LANGS[0];
+  $('flags').innerHTML=`<div class="langmenu" id="langMenu" role="listbox">${LANGS.map(l=>`<button role="option" aria-selected="${l.k===c.k}" class="${l.k===c.k?'on':''}" data-l="${l.k}">${l.f}<span>${l.n}</span><i>✓</i></button>`).join('')}</div>
+  <button class="langbtn" id="langBtn" aria-haspopup="listbox" aria-expanded="false">${c.f}<span>${c.n}</span><svg class="chev" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 6.5l5-5 5 5"/></svg></button>`}
+function toggleLang(open){$('flags').classList.toggle('open',open);$('langBtn').setAttribute('aria-expanded',String(open))}
+document.addEventListener('click',e=>{const opt=e.target.closest('[data-l]');
+  if(opt){S.lang=opt.dataset.l;localStorage.dLang=S.lang;applyLang();toggleLang(false);return}
+  if(e.target.closest('#langBtn'))toggleLang(!$('flags').classList.contains('open'));
+  else if($('langBtn'))toggleLang(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleLang(false)});
+
 /* ================= I18N APPLY ================= */
 function applyLang(){document.documentElement.lang=S.lang;document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t));
-  $('flags').innerHTML=[['sv','Svenska'],['en','English'],['es','Español']].map(([k,n])=>`<button class="${S.lang===k?'on':''}" data-l="${k}">${n}</button>`).join('');
+  renderLangMenu();
   $('rulesList').innerHTML=t('rulesList').map(r=>`<li>${r}</li>`).join('');renderFan()}
-$('flags').onclick=e=>{const l=e.target.dataset.l;if(l){S.lang=l;localStorage.dLang=l;applyLang()}};
 $('rulesLink').onclick=e=>{e.preventDefault();go('rules')};
-$('muteBtn').onclick=()=>{S.muted=!S.muted;localStorage.dMute=S.muted?'1':'0';$('muteBtn').textContent=S.muted?'🔇':'🔊'};
-$('muteBtn').textContent=S.muted?'🔇':'🔊';
+function paintSound(){$('muteBtn').classList.toggle('muted',S.muted);$('muteBtn').setAttribute('aria-pressed',String(!S.muted))}
+$('muteBtn').onclick=()=>{S.muted=!S.muted;localStorage.dMute=S.muted?'1':'0';paintSound();SFX.tap()};
+paintSound();
 
 function renderFan(){const f=$('fan');f.innerHTML=LVKEYS.map(k=>cardHTML(k,'')).join('');
   [...f.children].forEach((c,i)=>{c.style.transform=`rotate(${(i-1.5)*14}deg)`;c.style.transition='transform .6s cubic-bezier(.3,1.5,.5,1)';c.style.transitionDelay=i*80+'ms'})}
